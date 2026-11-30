@@ -1,7 +1,7 @@
 {
   "$schema": "file:///D:/projects/json-schemas/package.json",
   "name": "create-jeniex",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "type": "module",
   "bin": {
     "create-jeniex": "./src/index.js"
@@ -9,6 +9,9 @@
   "files": [
     "src"
   ],
+  "scripts": {
+    "start": "node src/index.js"
+  },
   "devDependencies": {
     "@types/node": "^26.6.11",
     "prettier": "^3.10.1",

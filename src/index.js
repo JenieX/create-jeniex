@@ -1,3 +1,7 @@
 #!/usr/bin/env node
 
-console.log('Welcome to create-jeniex!');
+import { readFile } from 'node:fs/promises';
+
+const { version } = JSON.parse(await readFile('package.json', 'utf-8'));
+
+console.log({ version });
