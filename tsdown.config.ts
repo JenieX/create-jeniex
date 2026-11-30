@@ -11,7 +11,7 @@ const config = defineConfig({
   },
 
   deps: {
-    neverBundle: true,
+    onlyBundle: false as const,
   },
 });
 

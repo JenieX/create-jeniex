@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 
-// import { readFile } from 'node:fs/promises';
+import { readFile } from 'node:fs/promises';
 // import path from 'node:path';
 
 // import mri from 'mri';
@@ -13,20 +13,20 @@
 //   },
 // });
 
-// const { version } = JSON.parse(
-//   await readFile(
-//     path.resolve(import.meta.dirname, '..', 'package.json'),
-//     'utf-8',
-//   ),
-// );
-
-// console.log({ version, args });
-
 import * as p from '@clack/prompts';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { cyan, green, red } from 'kolorist';
 import { root, templates, parseArgs } from './utils.js';
+
+const { version } = JSON.parse(
+  await readFile(
+    path.resolve(import.meta.dirname, '..', 'package.json'),
+    'utf-8',
+  ),
+);
+
+console.log({ version });
 
 const args = parseArgs(process.argv.slice(2));
 
