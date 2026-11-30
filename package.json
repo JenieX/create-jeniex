@@ -1,29 +1,39 @@
 {
   "$schema": "file:///D:/projects/json-schemas/package.json",
   "name": "create-jeniex",
-  "version": "0.0.7",
+  "version": "0.0.8",
   "type": "module",
   "bin": {
-    "create-jeniex": "./src/index.js"
+    "create-jeniex": "dist/index.js"
   },
   "files": [
-    "src"
+    "dist",
+    "template-*"
   ],
   "scripts": {
-    "commands:copy-command-bash": "hash=$(git rev-parse --short HEAD) && echo \"pnpm dlx git+ssh://git@github.com/JenieX/create-jeniex.git#$hash\" | clipboard",
-    "commands:print-command": "node --eval \"import { execSync } from 'node:child_process';const hash = execSync('git rev-parse --short HEAD').toString().trim();console.log('pnpm dlx git+ssh://git@github.com/JenieX/create-jeniex.git#' + hash);\"",
-    "commands:print-command-bash": "hash=$(git rev-parse --short HEAD) && echo \"pnpm dlx git+ssh://git@github.com/JenieX/create-jeniex.git#$hash\"",
-    "scripts:copy-command": "node scripts/copy-command.js",
-    "scripts:print-command": "node scripts/print-command.js",
-    "test-package": "node src/index.js"
+    "build": "tsdown",
+    "dev": "tsdown --watch",
+    "execute": "node dist/index.js",
+    "execute:nlx": "cd example && nlx --local create-jeniex",
+    "execute:pnpm": "pnpm --filter example exec create-jeniex",
+    "script:get-command": "node scripts/copy-command.js",
+    "script:get-command-bash": "hash=$(git rev-parse --short HEAD) && echo \"pnpm dlx git+ssh://git@github.com/JenieX/create-jeniex.git#$hash\" | clipboard",
+    "script:print-command": "node --eval \"import { execSync } from 'node:child_process';const hash = execSync('git rev-parse --short HEAD').toString().trim();console.log('pnpm dlx git+ssh://git@github.com/JenieX/create-jeniex.git#' + hash);\"",
+    "script:print-command-bash": "hash=$(git rev-parse --short HEAD) && echo \"pnpm dlx git+ssh://git@github.com/JenieX/create-jeniex.git#$hash\"",
+    "typecheck": "tsc"
   },
   "devDependencies": {
+    "@clack/prompts": "^1.9.0",
     "@napi-rs/clipboard": "^1.1.4",
     "@types/node": "^26.6.11",
     "clipboard-cli": "^5.0.0",
     "clipboardy": "^5.3.2",
+    "kolorist": "^1.8.0",
+    "mri": "^1.2.0",
     "prettier": "^3.10.1",
     "prettier-plugin-jsdoc": "^1.8.1",
-    "prettier-plugin-pkg": "^0.22.1"
+    "prettier-plugin-pkg": "^0.22.1",
+    "tsdown": "^0.23.7",
+    "typescript": "^7.0.2"
   }
 }

@@ -1,0 +1,7 @@
+{
+  "$schema": "file:///D:/projects/json-schemas/package.json",
+  "name": "example",
+  "devDependencies": {
+    "create-jeniex": "workspace:*"
+  }
+}
