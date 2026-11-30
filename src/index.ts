@@ -61,22 +61,21 @@ async function main() {
   }
 
   const targetDir = path.resolve(process.cwd(), projectName);
-  const sourceDir = path.join(root, `template-${template}`);
+  const sourceDir = path.join(root, 'templates', template);
 
   console.log({
-    root,
     targetDir,
     sourceDir,
   });
 
-  return;
-
-  let entries = [];
+  let entries: string[] = [];
 
   try {
     entries = await fs.readdir(targetDir);
   } catch (error) {
-    if (error.code !== 'ENOENT') throw error;
+    if ((error as NodeJS.ErrnoException).code !== 'ENOENT') {
+      throw error;
+    }
   }
 
   if (entries.length) {
@@ -110,7 +109,7 @@ async function main() {
       `${JSON.stringify(packageJson, null, 2)}\n`,
     );
   } catch (error) {
-    if (error.code !== 'ENOENT') throw error;
+    if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error;
   }
 
   p.log.success(`Created project at ${green(targetDir)}`);
@@ -118,4 +117,7 @@ async function main() {
   p.outro('Happy coding!');
 }
 
-main();
+main().catch((error: NodeJS.ErrnoException) => {
+  p.log.error(red(error.message));
+  process.exitCode = 1;
+});

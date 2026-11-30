@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { readFile } from "node:fs/promises";
+import fs, { readFile } from "node:fs/promises";
 import { styleText } from "node:util";
 import process$1, { stdin, stdout } from "node:process";
 import f__default from "node:readline";
@@ -639,6 +639,23 @@ let C$1 = class C {
 		}
 	}
 };
+var r = class extends C$1 {
+	get cursor() {
+		return this.value ? 0 : 1;
+	}
+	get _value() {
+		return this.cursor === 0;
+	}
+	constructor(t) {
+		super(t, false), this.value = !!t.initialValue, this.on("userInput", () => {
+			this.value = this._value;
+		}), this.on("confirm", (i) => {
+			this.output.write(cursor.move(0, -1)), this.value = i, this.state = "submit", this.close();
+		}), this.on("cursor", () => {
+			this.value = !this.value;
+		});
+	}
+};
 let n$1 = class n extends C$1 {
 	options;
 	cursor = 0;
@@ -703,6 +720,10 @@ const S_BAR = unicodeOr("│", "|");
 const S_BAR_END = unicodeOr("└", "—");
 const S_RADIO_ACTIVE = unicodeOr("●", ">");
 const S_RADIO_INACTIVE = unicodeOr("○", " ");
+const S_INFO = unicodeOr("●", "•");
+const S_SUCCESS = unicodeOr("◆", "*");
+const S_WARN = unicodeOr("▲", "!");
+const S_ERROR = unicodeOr("■", "x");
 const symbol = (e) => {
 	switch (e) {
 		case "initial":
@@ -771,7 +792,86 @@ const limitOptions = ({ cursor: l, options: e, style: w, output: p = process.std
 	for (const t of s) for (const n of t) x.push(n);
 	return c && x.push(M), x;
 };
+const confirm = (e) => {
+	const a = e.active ?? "Yes", o = e.inactive ?? "No";
+	return new r({
+		active: a,
+		inactive: o,
+		signal: e.signal,
+		input: e.input,
+		output: e.output,
+		initialValue: e.initialValue ?? true,
+		render() {
+			const i = e.withGuide ?? settings.withGuide, u = `${symbol(this.state)}  `, l = i ? `${styleText("gray", S_BAR)}  ` : "", f = wrapTextWithPrefix(e.output, e.message, l, u), s = `${i ? `${styleText("gray", S_BAR)}
+` : ""}${f}
+`, c = this.value ? a : o;
+			switch (this.state) {
+				case "submit": return `${s}${i ? `${styleText("gray", S_BAR)}  ` : ""}${styleText("dim", c)}`;
+				case "cancel": return `${s}${i ? `${styleText("gray", S_BAR)}  ` : ""}${styleText(["strikethrough", "dim"], c)}${i ? `
+${styleText("gray", S_BAR)}` : ""}`;
+				default: {
+					const r = i ? `${styleText("cyan", S_BAR)}  ` : "", g = i ? styleText("cyan", S_BAR_END) : "";
+					return `${s}${r}${this.value ? `${styleText("green", S_RADIO_ACTIVE)} ${a}` : `${styleText("dim", S_RADIO_INACTIVE)} ${styleText("dim", a)}`}${e.vertical ? i ? `
+${styleText("cyan", S_BAR)}  ` : `
+` : ` ${styleText("dim", "/")} `}${this.value ? `${styleText("dim", S_RADIO_INACTIVE)} ${styleText("dim", o)}` : `${styleText("green", S_RADIO_ACTIVE)} ${o}`}
+${g}
+`;
+				}
+			}
+		}
+	}).prompt();
+};
 `${styleText("dim", "↑/↓")}`, `${styleText("dim", "Space:")}`, `${styleText("dim", "Enter:")}`;
+const log = {
+	message: (s = [], { symbol: e = styleText("gray", S_BAR), secondarySymbol: r = styleText("gray", S_BAR), output: m = process.stdout, spacing: l = 1, withGuide: c } = {}) => {
+		const t = [], o = c ?? settings.withGuide, f = o ? r : "", O = o ? `${e}  ` : "", u = o ? `${r}  ` : "";
+		for (let i = 0; i < l; i++) t.push(f);
+		const g = Array.isArray(s) ? s : s.split(`
+`);
+		if (g.length > 0) {
+			const [i, ...y] = g;
+			i.length > 0 ? t.push(`${O}${i}`) : t.push(o ? e : "");
+			for (const p of y) p.length > 0 ? t.push(`${u}${p}`) : t.push(o ? r : "");
+		}
+		m.write(`${t.join(`
+`)}
+`);
+	},
+	info: (s, e) => {
+		log.message(s, {
+			...e,
+			symbol: styleText("blue", S_INFO)
+		});
+	},
+	success: (s, e) => {
+		log.message(s, {
+			...e,
+			symbol: styleText("green", S_SUCCESS)
+		});
+	},
+	step: (s, e) => {
+		log.message(s, {
+			...e,
+			symbol: styleText("green", S_STEP_SUBMIT)
+		});
+	},
+	warn: (s, e) => {
+		log.message(s, {
+			...e,
+			symbol: styleText("yellow", S_WARN)
+		});
+	},
+	/** alias for `log.warn()`. */
+	warning: (s, e) => {
+		log.warn(s, e);
+	},
+	error: (s, e) => {
+		log.message(s, {
+			...e,
+			symbol: styleText("red", S_ERROR)
+		});
+	}
+};
 const cancel = (o = "", t) => {
 	const i = t?.output ?? process.stdout, e = t?.withGuide ?? settings.withGuide ? `${styleText("gray", S_BAR_END)}  ` : "";
 	i.write(`${e}${styleText("red", o)}
@@ -781,6 +881,13 @@ const cancel = (o = "", t) => {
 const intro = (o = "", t) => {
 	const i = t?.output ?? process.stdout, e = t?.withGuide ?? settings.withGuide ? `${styleText("gray", S_BAR_START)}  ` : "";
 	i.write(`${e}${o}
+`);
+};
+const outro = (o = "", t) => {
+	const i = t?.output ?? process.stdout, e = t?.withGuide ?? settings.withGuide ? `${styleText("gray", S_BAR)}
+${styleText("gray", S_BAR_END)}  ` : "";
+	i.write(`${e}${o}
+
 `);
 };
 const SELECT_INSTRUCTIONS = [`${styleText("dim", "↑/↓")} to navigate`, `${styleText("dim", "Enter:")} confirm`];
@@ -933,8 +1040,8 @@ kolorist(7, 27);
 kolorist(8, 28);
 kolorist(9, 29);
 kolorist(30, 39);
-kolorist(31, 39);
-kolorist(32, 39);
+const red = kolorist(31, 39);
+const green = kolorist(32, 39);
 kolorist(33, 39);
 kolorist(34, 39);
 kolorist(35, 39);
@@ -1040,13 +1147,20 @@ var import_lib = /* @__PURE__ */ __toESM((/* @__PURE__ */ __commonJSMin(((export
 	};
 })))(), 1);
 const root = fileURLToPath(new URL("../", import.meta.url));
-const templates = [{
-	value: "vue",
-	label: "Vue"
-}, {
-	value: "react",
-	label: "React"
-}];
+const templates = [
+	{
+		value: "react",
+		label: "React"
+	},
+	{
+		value: "svelte",
+		label: "Svelte"
+	},
+	{
+		value: "vue",
+		label: "Vue"
+	}
+];
 function parseArgs(args) {
 	return (0, import_lib.default)(args, {
 		alias: {
@@ -1082,12 +1196,45 @@ async function main() {
 		return;
 	}
 	const targetDir = path.resolve(process.cwd(), projectName);
-	const sourceDir = path.join(root, `template-${template}`);
+	const sourceDir = path.join(root, "templates", template);
 	console.log({
-		root,
 		targetDir,
 		sourceDir
 	});
+	let entries = [];
+	try {
+		entries = await fs.readdir(targetDir);
+	} catch (error) {
+		if (error.code !== "ENOENT") throw error;
+	}
+	if (entries.length) {
+		const overwrite = await confirm({
+			message: `Directory "${projectName}" is not empty. Continue?`,
+			initialValue: false
+		});
+		if (isCancel(overwrite) || !overwrite) {
+			cancel("Operation cancelled.");
+			return;
+		}
+	}
+	await fs.mkdir(targetDir, { recursive: true });
+	await fs.cp(sourceDir, targetDir, {
+		recursive: true,
+		force: true
+	});
+	const packageJsonPath = path.join(targetDir, "package.json");
+	try {
+		const packageJson = JSON.parse(await fs.readFile(packageJsonPath, "utf8"));
+		packageJson.name = path.basename(targetDir);
+		await fs.writeFile(packageJsonPath, `${JSON.stringify(packageJson, null, 2)}\n`);
+	} catch (error) {
+		if (error.code !== "ENOENT") throw error;
+	}
+	log.success(`Created project at ${green(targetDir)}`);
+	outro("Happy coding!");
 }
-main();
+main().catch((error) => {
+	log.error(red(error.message));
+	process.exitCode = 1;
+});
 export {};

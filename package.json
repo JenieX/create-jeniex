@@ -15,7 +15,7 @@
     "dev": "tsdown --watch",
     "execute": "node dist/index.js",
     "execute:nlx": "cd example && nlx --local create-jeniex",
-    "execute:pnpm": "pnpm --filter example exec create-jeniex vue-template-script",
+    "execute:pnpm": "pnpm --filter example exec create-jeniex my-project",
     "script:get-command": "node scripts/copy-command.js",
     "script:get-command-bash": "hash=$(git rev-parse --short HEAD) && echo \"pnpm dlx git+ssh://git@github.com/JenieX/create-jeniex.git#$hash\" | clipboard",
     "script:print-command": "node --eval \"import { execSync } from 'node:child_process';const hash = execSync('git rev-parse --short HEAD').toString().trim();console.log('pnpm dlx git+ssh://git@github.com/JenieX/create-jeniex.git#' + hash);\"",

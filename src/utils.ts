@@ -5,14 +5,9 @@ import { fileURLToPath } from 'node:url';
 const root = fileURLToPath(new URL('../', import.meta.url));
 
 const templates = [
-  {
-    value: 'vue',
-    label: 'Vue',
-  },
-  {
-    value: 'react',
-    label: 'React',
-  },
+  { value: 'react', label: 'React' },
+  { value: 'svelte', label: 'Svelte' },
+  { value: 'vue', label: 'Vue' },
 ];
 
 function parseArgs(args: string[]) {
