@@ -11,4 +11,4 @@ const { version } = JSON.parse(
 );
 
 console.log({ version });
-console.log(4);
+console.log(5);
