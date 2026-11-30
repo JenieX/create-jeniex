@@ -1,7 +1,13 @@
 #!/usr/bin/env node
 
 import { readFile } from 'node:fs/promises';
+import path from 'node:path';
 
-const { version } = JSON.parse(await readFile('package.json', 'utf-8'));
+const { version } = JSON.parse(
+  await readFile(
+    path.resolve(import.meta.dirname, '..', 'package.json'),
+    'utf-8',
+  ),
+);
 
 console.log({ version });
