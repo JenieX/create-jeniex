@@ -2,6 +2,7 @@
 
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 const { version } = JSON.parse(
   await readFile(
@@ -11,4 +12,4 @@ const { version } = JSON.parse(
 );
 
 console.log({ version });
-console.log(5);
+console.log(6);

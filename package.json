@@ -1,7 +1,7 @@
 {
   "$schema": "file:///D:/projects/json-schemas/package.json",
   "name": "create-jeniex",
-  "version": "0.0.5",
+  "version": "0.0.6",
   "type": "module",
   "bin": {
     "create-jeniex": "./src/index.js"
@@ -10,7 +10,17 @@
     "src"
   ],
   "scripts": {
-    "start": "node src/index.js"
+    "commands:copy-command-bash": "hash=$(git rev-parse --short HEAD) && echo \"pnpm dlx git+ssh://git@github.com/JenieX/create-jeniex.git#$hash\" | clipboard",
+    "commands:print-command": "node --eval \"import { execSync } from 'node:child_process';const hash = execSync('git rev-parse --short HEAD').toString().trim();console.log('pnpm dlx git+ssh://git@github.com/JenieX/create-jeniex.git#' + hash);\"",
+    "commands:print-command-bash": "hash=$(git rev-parse --short HEAD) && echo \"pnpm dlx git+ssh://git@github.com/JenieX/create-jeniex.git#$hash\"",
+    "scripts:copy-command": "node scripts/copy-command.js",
+    "scripts:print-command": "node scripts/print-command.js",
+    "test-package": "node src/index.js"
+  },
+  "dependencies": {
+    "@napi-rs/clipboard": "^1.1.4",
+    "clipboard-cli": "^5.0.0",
+    "clipboardy": "^5.3.2"
   },
   "devDependencies": {
     "@types/node": "^26.6.11",
